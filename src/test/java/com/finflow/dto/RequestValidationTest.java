@@ -106,4 +106,12 @@ class RequestValidationTest {
         BudgetRequest request = new BudgetRequest("FOOD", new BigDecimal("99.999"), "2026-10");
         assertThat(invalidFields(request)).containsExactly("monthlyLimit");
     }
+
+    @Test
+    @DisplayName("Login emails longer than 254 characters should be rejected, like registration")
+    void loginEmailLength() {
+        String longEmail = "a".repeat(250) + "@x.io";
+        assertThat(invalidFields(new AuthRequest(longEmail, "password123"))).contains("email");
+        assertThat(invalidFields(new AuthRequest("alex@example.com", "password123"))).isEmpty();
+    }
 }
