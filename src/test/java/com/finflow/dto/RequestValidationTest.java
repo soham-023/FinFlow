@@ -114,4 +114,33 @@ class RequestValidationTest {
         assertThat(invalidFields(new AuthRequest(longEmail, "password123"))).contains("email");
         assertThat(invalidFields(new AuthRequest("alex@example.com", "password123"))).isEmpty();
     }
+
+    @Test
+    @DisplayName("Budget months must be YYYY-MM with a real month number")
+    void budgetMonthFormat() {
+        assertThat(invalidFields(new BudgetRequest("FOOD", new BigDecimal("100"), "2026-10"))).isEmpty();
+        assertThat(invalidFields(new BudgetRequest("FOOD", new BigDecimal("100"), "2026-13"))).containsExactly("month");
+        assertThat(invalidFields(new BudgetRequest("FOOD", new BigDecimal("100"), "2026-1"))).containsExactly("month");
+        assertThat(invalidFields(new BudgetRequest("FOOD", new BigDecimal("100"), "10-2026"))).containsExactly("month");
+    }
+
+    @Test
+    @DisplayName("Budget limits must be positive")
+    void budgetLimitPositive() {
+        assertThat(invalidFields(new BudgetRequest("FOOD", BigDecimal.ZERO, "2026-10"))).containsExactly("monthlyLimit");
+    }
+
+    @Test
+    @DisplayName("Registration rejects malformed emails")
+    void registerEmailFormat() {
+        assertThat(invalidFields(new RegisterRequest("Alex", "not-an-email", "password123")))
+                .containsExactly("email");
+    }
+
+    @Test
+    @DisplayName("Transactions without a date or type should be rejected")
+    void transactionRequiredFields() {
+        TransactionRequest request = new TransactionRequest(new BigDecimal("10"), null, "FOOD", null, null);
+        assertThat(invalidFields(request)).containsExactlyInAnyOrder("type", "transactionDate");
+    }
 }
