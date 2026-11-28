@@ -167,6 +167,7 @@ class TransactionServiceTest {
         when(transactionRepository.findByUserIdAndTypeAndCategory(1L, TransactionType.EXPENSE, "FOOD", pageable))
                 .thenReturn(new PageImpl<>(List.of(transaction)));
         when(transactionMapper.toResponse(transaction)).thenReturn(response);
+        
 
         Page<TransactionResponse> result =
                 transactionService.getByTypeAndCategory(user, TransactionType.EXPENSE, "food", pageable);
@@ -176,6 +177,7 @@ class TransactionServiceTest {
 
     @Test
     @DisplayName("Should delete transaction")
+    
     void shouldDeleteTransaction() {
         when(transactionRepository.findById(1L)).thenReturn(Optional.of(transaction));
 
@@ -186,11 +188,13 @@ class TransactionServiceTest {
 
     @Test
     @DisplayName("Should update transaction")
+    
     void shouldUpdateTransaction() {
         TransactionRequest updateRequest = new TransactionRequest(
                 new BigDecimal("300.00"),
                 TransactionType.EXPENSE,
                 "TRAVEL",
+            
                 "Cab ride",
                 LocalDate.of(2026, 10, 22)
         );
