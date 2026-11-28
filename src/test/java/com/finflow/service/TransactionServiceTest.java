@@ -28,6 +28,7 @@ import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
@@ -46,6 +47,7 @@ class TransactionServiceTest {
     private User user;
     private Transaction transaction;
     private TransactionRequest request;
+    
     private TransactionResponse response;
 
     @BeforeEach
@@ -67,6 +69,7 @@ class TransactionServiceTest {
         transaction = Transaction.builder()
                 .id(1L)
                 .amount(new BigDecimal("250.00"))
+            
                 .type(TransactionType.EXPENSE)
                 .category("FOOD")
                 .description("Lunch")
@@ -89,6 +92,7 @@ class TransactionServiceTest {
     @Test
     @DisplayName("Should create a transaction successfully")
     void shouldCreateTransaction() {
+        
         when(transactionMapper.toEntity(request, user)).thenReturn(transaction);
         when(transactionRepository.save(any(Transaction.class))).thenReturn(transaction);
         when(transactionMapper.toResponse(transaction)).thenReturn(response);
@@ -97,6 +101,7 @@ class TransactionServiceTest {
 
         assertThat(result).isNotNull();
         assertThat(result.amount()).isEqualByComparingTo(new BigDecimal("250.00"));
+        
         assertThat(result.type()).isEqualTo(TransactionType.EXPENSE);
         assertThat(result.category()).isEqualTo("FOOD");
 
