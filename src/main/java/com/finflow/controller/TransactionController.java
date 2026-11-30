@@ -128,6 +128,7 @@ public class TransactionController {
      */
     static Pageable buildPageable(int page, int size, String sortBy, String sortDir) {
         if (page < 0) {
+            
             throw new IllegalArgumentException("Parameter 'page' must be 0 or greater");
         }
         if (size < 1 || size > MAX_PAGE_SIZE) {
@@ -136,6 +137,7 @@ public class TransactionController {
         }
         if (!SORTABLE_FIELDS.contains(sortBy)) {
             
+            
             throw new IllegalArgumentException("Parameter 'sortBy' must be one of " + SORTABLE_FIELDS.stream().sorted().toList());
         }
         Sort.Direction direction;
@@ -143,6 +145,7 @@ public class TransactionController {
             
             direction = Sort.Direction.ASC;
         } else if (sortDir.equalsIgnoreCase("desc")) {
+            
             direction = Sort.Direction.DESC;
         } else {
             throw new IllegalArgumentException("Parameter 'sortDir' must be 'asc' or 'desc'");
