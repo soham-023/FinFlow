@@ -2,6 +2,7 @@ package com.finflow.controller;
 
 import com.finflow.dto.TransactionRequest;
 import com.finflow.dto.TransactionResponse;
+
 import com.finflow.entity.TransactionType;
 import com.finflow.entity.User;
 import com.finflow.service.TransactionService;
@@ -14,6 +15,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
+
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
@@ -35,6 +37,7 @@ public class TransactionController {
 
     /** Fields clients may sort by; anything else would surface as a 500 from Spring Data. */
     static final Set<String> SORTABLE_FIELDS = Set.of("transactionDate", "amount", "category", "type", "createdAt");
+    
 
     private final TransactionService transactionService;
 
@@ -49,6 +52,7 @@ public class TransactionController {
         
             @AuthenticationPrincipal User user) {
         TransactionResponse response = transactionService.create(request, user);
+        
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
@@ -58,6 +62,7 @@ public class TransactionController {
             @AuthenticationPrincipal User user,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size,
+        
             @RequestParam(defaultValue = "transactionDate") String sortBy,
         
             @RequestParam(defaultValue = "desc") String sortDir,
