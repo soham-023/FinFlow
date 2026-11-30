@@ -21,9 +21,11 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/api/auth")
 @Tag(name = "Authentication", description = "User registration and login")
+    
 public class AuthController {
 
     private final AuthService authService;
+    
 
     public AuthController(AuthService authService) {
         
@@ -33,6 +35,7 @@ public class AuthController {
     @PostMapping("/register")
     @Operation(summary = "Register a new user", description = "Creates a new user account and returns a JWT token")
     public ResponseEntity<AuthResponse> register(@RequestBody @Valid RegisterRequest request) {
+        
         
         AuthResponse response = authService.register(request);
         
