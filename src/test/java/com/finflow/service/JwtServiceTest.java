@@ -4,6 +4,7 @@ import com.finflow.entity.User;
 import io.jsonwebtoken.ExpiredJwtException;
 import io.jsonwebtoken.security.SignatureException;
 import org.junit.jupiter.api.BeforeEach;
+
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.util.ReflectionTestUtils;
@@ -24,6 +25,7 @@ class JwtServiceTest {
 
     private static JwtService newService(String secret, long expirationMillis) {
         JwtService service = new JwtService();
+        
         ReflectionTestUtils.setField(service, "secretKey", secret);
         ReflectionTestUtils.setField(service, "jwtExpiration", expirationMillis);
         return service;
@@ -38,6 +40,7 @@ class JwtServiceTest {
     @Test
     @DisplayName("Generated token should carry the user's email as subject")
     void shouldEmbedUsername() {
+        
         String token = jwtService.generateToken(alex);
 
         assertThat(jwtService.extractUsername(token)).isEqualTo("alex@example.com");
@@ -46,6 +49,7 @@ class JwtServiceTest {
     @Test
     @DisplayName("Token should be valid for the user it was issued to")
     void shouldValidateForSameUser() {
+        
         String token = jwtService.generateToken(alex);
 
         assertThat(jwtService.isTokenValid(token, alex)).isTrue();
@@ -54,6 +58,7 @@ class JwtServiceTest {
     @Test
     @DisplayName("Token should be invalid for a different user")
     void shouldRejectDifferentUser() {
+        
         String token = jwtService.generateToken(alex);
         User other = User.builder().id(2L).email("other@example.com").passwordHash("x").build();
 
@@ -63,6 +68,7 @@ class JwtServiceTest {
     @Test
     @DisplayName("Extra claims should be readable from the token")
     void shouldIncludeExtraClaims() {
+        
         String token = jwtService.generateToken(Map.of("role", "USER"), alex);
 
         String role = jwtService.extractClaim(token, claims -> claims.get("role", String.class));
@@ -73,6 +79,7 @@ class JwtServiceTest {
     @Test
     @DisplayName("Expired token should be rejected")
     void shouldRejectExpiredToken() {
+        
         String token = newService(SECRET, -1_000).generateToken(alex);
 
         assertThatThrownBy(() -> jwtService.isTokenValid(token, alex))
