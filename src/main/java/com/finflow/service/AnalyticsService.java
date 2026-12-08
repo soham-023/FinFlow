@@ -62,8 +62,10 @@ public class AnalyticsService {
      */
     public List<CategorySummaryResponse> getCategorySummary(User user, YearMonth month) {
         
+        
         List<Object[]> results = transactionRepository.sumAmountByCategoryAndUserAndTypeAndDateRange(
                 user.getId(),
+            
                 TransactionType.EXPENSE,
                 month.atDay(1),
                 month.atEndOfMonth()
@@ -72,6 +74,7 @@ public class AnalyticsService {
         return results.stream()
             
                 .map(row -> new CategorySummaryResponse(
+                    
                         (String) row[0],
                         (BigDecimal) row[1]
                 ))
