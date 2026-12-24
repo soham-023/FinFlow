@@ -51,14 +51,11 @@ public class JwtService {
         }
     }
 
-
     public String extractUsername(String token) {
-        
         return extractClaim(token, Claims::getSubject);
     }
 
     public <T> T extractClaim(String token, Function<Claims, T> claimsResolver) {
-        
         final Claims claims = extractAllClaims(token);
         return claimsResolver.apply(claims);
     }
@@ -70,7 +67,6 @@ public class JwtService {
     public String generateToken(Map<String, Object> extraClaims, UserDetails userDetails) {
         return Jwts.builder()
                 .claims(extraClaims)
-            
                 .subject(userDetails.getUsername())
                 .issuedAt(new Date(System.currentTimeMillis()))
                 .expiration(new Date(System.currentTimeMillis() + jwtExpiration))
@@ -85,18 +81,15 @@ public class JwtService {
 
     private boolean isTokenExpired(String token) {
         return extractExpiration(token).before(new Date());
-        
     }
 
     private Date extractExpiration(String token) {
         return extractClaim(token, Claims::getExpiration);
-        
     }
 
     private Claims extractAllClaims(String token) {
         return Jwts.parser()
                 .verifyWith(getSigningKey())
-            
                 .build()
                 .parseSignedClaims(token)
                 .getPayload();
@@ -104,7 +97,6 @@ public class JwtService {
 
     private SecretKey getSigningKey() {
         byte[] keyBytes = Decoders.BASE64.decode(secretKey);
-        
         return Keys.hmacShaKeyFor(keyBytes);
     }
 }

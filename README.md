@@ -58,6 +58,7 @@ Settings live in `src/main/resources/application.yml` and can be overridden with
 | `JWT_SECRET` | development key | Base64-encoded HMAC key used to sign JWTs (at least 256 bits). **Always override in production.** |
 | `JWT_EXPIRATION` | `86400000` | Token lifetime in milliseconds (24 hours) |
 | `SERVER_PORT` | `8080` | HTTP port |
+| `JPA_SHOW_SQL` | `false` | Log every SQL statement Hibernate runs (useful for local debugging only) |
 
 ## API Endpoints
 

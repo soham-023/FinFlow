@@ -92,4 +92,36 @@ class AnalyticsServiceTest {
         assertThat(summaries.get(1).category()).isEqualTo("RENT");
         assertThat(summaries.get(1).totalAmount()).isEqualByComparingTo(new BigDecimal("1000.00"));
     }
+
+    @Test
+    @DisplayName("Should report negative savings when expenses exceed income")
+    void shouldReportNegativeSavingsWhenOverspent() {
+        LocalDate start = month.atDay(1);
+        LocalDate end = month.atEndOfMonth();
+
+        when(transactionRepository.sumAmountByUserAndTypeAndDateRange(
+                eq(1L), eq(TransactionType.INCOME), eq(start), eq(end)
+        )).thenReturn(new BigDecimal("1200.00"));
+        when(transactionRepository.sumAmountByUserAndTypeAndDateRange(
+                eq(1L), eq(TransactionType.EXPENSE), eq(start), eq(end)
+        )).thenReturn(new BigDecimal("1500.25"));
+
+        MonthlySummaryResponse summary = analyticsService.getMonthlySummary(user, month);
+
+        assertThat(summary.savings()).isEqualByComparingTo(new BigDecimal("-300.25"));
+    }
+
+    @Test
+    @DisplayName("Should query the full calendar month, including the last day of a leap February")
+    void shouldUseWholeMonthAsDateRange() {
+        YearMonth february = YearMonth.of(2028, 2);
+
+        when(transactionRepository.sumAmountByCategoryAndUserAndTypeAndDateRange(
+                eq(1L), eq(TransactionType.EXPENSE), eq(LocalDate.of(2028, 2, 1)), eq(LocalDate.of(2028, 2, 29))
+        )).thenReturn(List.of());
+
+        List<CategorySummaryResponse> summaries = analyticsService.getCategorySummary(user, february);
+
+        assertThat(summaries).isEmpty();
+    }
 }
