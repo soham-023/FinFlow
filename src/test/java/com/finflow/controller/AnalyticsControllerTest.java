@@ -87,4 +87,12 @@ class AnalyticsControllerTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value("INVALID_PARAMETER"));
     }
+
+    @Test
+    @DisplayName("Out-of-range month (13) should return 400, not 500")
+    void shouldRejectOutOfRangeMonth() throws Exception {
+        mockMvc.perform(get("/api/analytics/monthly").param("month", "2026-13"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("INVALID_PARAMETER"));
+    }
 }
