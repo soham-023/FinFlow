@@ -7,6 +7,7 @@ import com.finflow.entity.User;
 import com.finflow.exception.DuplicateResourceException;
 import com.finflow.repository.UserRepository;
 import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -66,8 +67,10 @@ public class AuthService {
                 new UsernamePasswordAuthenticationToken(email, request.password())
         );
 
+        // The account can disappear between authentication and this lookup (e.g. deleted concurrently).
+        // Answer like any other failed login (401) instead of letting a bare RuntimeException become a 500.
         User user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new RuntimeException("User not found"));
+                .orElseThrow(() -> new BadCredentialsException("Invalid email or password"));
 
         String token = jwtService.generateToken(user);
         return new AuthResponse(token, user.getEmail(), user.getName());

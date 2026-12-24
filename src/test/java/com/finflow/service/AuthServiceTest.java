@@ -163,4 +163,17 @@ class AuthServiceTest {
         assertThatThrownBy(() -> authService.login(request))
                 .isInstanceOf(BadCredentialsException.class);
     }
+
+    @Test
+    @DisplayName("Should reject login as bad credentials when the user is missing after authentication")
+    void shouldRejectLoginWhenUserMissingAfterAuthentication() {
+        AuthRequest request = new AuthRequest("alex@example.com", "password123");
+
+        when(userRepository.findByEmail("alex@example.com")).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> authService.login(request))
+                .isInstanceOf(BadCredentialsException.class)
+                .hasMessage("Invalid email or password");
+        verify(jwtService, never()).generateToken(any(User.class));
+    }
 }
