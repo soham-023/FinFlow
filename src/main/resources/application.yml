@@ -10,7 +10,11 @@ spring:
   jpa:
     hibernate:
       ddl-auto: update
-    show-sql: true
+    # Keep the persistence context out of the web layer: every query runs inside a service
+    # transaction, and lazy loading during JSON rendering would hide N+1 queries.
+    open-in-view: false
+    # SQL logging is noisy and can leak data into logs; turn it on locally with JPA_SHOW_SQL=true
+    show-sql: ${JPA_SHOW_SQL:false}
     properties:
       hibernate:
         format_sql: true
