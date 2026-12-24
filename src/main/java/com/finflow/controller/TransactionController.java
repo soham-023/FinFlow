@@ -28,16 +28,13 @@ import java.util.Set;
 @RestController
 @RequestMapping("/api/transactions")
 @Tag(name = "Transactions", description = "Income and expense management")
-    
 public class TransactionController {
 
     /** Largest page a client may request, to keep queries and payloads bounded. */
     static final int MAX_PAGE_SIZE = 100;
-    
 
     /** Fields clients may sort by; anything else would surface as a 500 from Spring Data. */
     static final Set<String> SORTABLE_FIELDS = Set.of("transactionDate", "amount", "category", "type", "createdAt");
-    
 
     private final TransactionService transactionService;
 
@@ -49,10 +46,8 @@ public class TransactionController {
     @Operation(summary = "Add a transaction", description = "Create a new income or expense transaction")
     public ResponseEntity<TransactionResponse> create(
             @RequestBody @Valid TransactionRequest request,
-        
             @AuthenticationPrincipal User user) {
         TransactionResponse response = transactionService.create(request, user);
-        
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
@@ -62,9 +57,7 @@ public class TransactionController {
             @AuthenticationPrincipal User user,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size,
-        
             @RequestParam(defaultValue = "transactionDate") String sortBy,
-        
             @RequestParam(defaultValue = "desc") String sortDir,
             @RequestParam(required = false) TransactionType type,
             @RequestParam(required = false) String category) {
@@ -75,11 +68,9 @@ public class TransactionController {
         if (type != null && category != null) {
             result = transactionService.getByTypeAndCategory(user, type, category, pageable);
         } else if (type != null) {
-            
             result = transactionService.getByType(user, type, pageable);
         } else if (category != null) {
             result = transactionService.getByCategory(user, category, pageable);
-            
         } else {
             result = transactionService.getAll(user, pageable);
         }
@@ -91,9 +82,7 @@ public class TransactionController {
     @Operation(summary = "Get a transaction", description = "Get a single transaction by ID")
     public ResponseEntity<TransactionResponse> getById(
             @PathVariable Long id,
-        
             @AuthenticationPrincipal User user) {
-        
         TransactionResponse response = transactionService.getById(id, user);
         return ResponseEntity.ok(response);
     }
@@ -103,9 +92,7 @@ public class TransactionController {
     public ResponseEntity<TransactionResponse> update(
             @PathVariable Long id,
             @RequestBody @Valid TransactionRequest request,
-        
             @AuthenticationPrincipal User user) {
-        
         TransactionResponse response = transactionService.update(id, request, user);
         return ResponseEntity.ok(response);
     }
@@ -114,9 +101,7 @@ public class TransactionController {
     @Operation(summary = "Delete a transaction", description = "Delete a transaction by ID")
     public ResponseEntity<Void> delete(
             @PathVariable Long id,
-        
             @AuthenticationPrincipal User user) {
-        
         transactionService.delete(id, user);
         return ResponseEntity.noContent().build();
     }
@@ -128,24 +113,18 @@ public class TransactionController {
      */
     static Pageable buildPageable(int page, int size, String sortBy, String sortDir) {
         if (page < 0) {
-            
             throw new IllegalArgumentException("Parameter 'page' must be 0 or greater");
         }
         if (size < 1 || size > MAX_PAGE_SIZE) {
-            
             throw new IllegalArgumentException("Parameter 'size' must be between 1 and " + MAX_PAGE_SIZE);
         }
         if (!SORTABLE_FIELDS.contains(sortBy)) {
-            
-            
             throw new IllegalArgumentException("Parameter 'sortBy' must be one of " + SORTABLE_FIELDS.stream().sorted().toList());
         }
         Sort.Direction direction;
         if (sortDir.equalsIgnoreCase("asc")) {
-            
             direction = Sort.Direction.ASC;
         } else if (sortDir.equalsIgnoreCase("desc")) {
-            
             direction = Sort.Direction.DESC;
         } else {
             throw new IllegalArgumentException("Parameter 'sortDir' must be 'asc' or 'desc'");

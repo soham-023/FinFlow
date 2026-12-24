@@ -27,7 +27,6 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     private static final AntPathMatcher PATH_MATCHER = new AntPathMatcher();
 
     private final JwtService jwtService;
-    
 
     private final UserRepository userRepository;
 
@@ -39,43 +38,32 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     @Override
     protected void doFilterInternal(
             @NonNull HttpServletRequest request,
-        
-        
             @NonNull HttpServletResponse response,
             @NonNull FilterChain filterChain
-        
     ) throws ServletException, IOException {
-        
 
         final String authHeader = request.getHeader(SecurityConstants.AUTHORIZATION_HEADER);
 
         if (authHeader == null || !authHeader.startsWith(SecurityConstants.BEARER_PREFIX)) {
             filterChain.doFilter(request, response);
-            
             return;
         }
 
         final String jwt = authHeader.substring(SecurityConstants.BEARER_PREFIX.length());
-        
-        
         try {
             final String userEmail = jwtService.extractUsername(jwt);
 
             if (userEmail != null && SecurityContextHolder.getContext().getAuthentication() == null) {
                 User user = userRepository.findByEmail(userEmail).orElse(null);
-                
-                
 
                 if (user != null && jwtService.isTokenValid(jwt, user)) {
                     UsernamePasswordAuthenticationToken authToken =
-                        
                             new UsernamePasswordAuthenticationToken(
                                     user,
                                     null,
                                     user.getAuthorities()
                             );
                     authToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
-                    
                     SecurityContextHolder.getContext().setAuthentication(authToken);
                 }
             }
@@ -88,11 +76,8 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 //
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
-        
         String path = request.getServletPath();
-        
         for (String pattern : SecurityConstants.PUBLIC_PATHS) {
-            
             if (PATH_MATCHER.match(pattern, path)) {
                 return true;
             }

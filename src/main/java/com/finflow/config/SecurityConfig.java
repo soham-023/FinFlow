@@ -40,14 +40,11 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 public class SecurityConfig {
 
     private final JwtAuthenticationFilter jwtAuthFilter;
-    
-    
     private final UserRepository userRepository;
 
     private final ObjectMapper objectMapper;
 
     public SecurityConfig(JwtAuthenticationFilter jwtAuthFilter,
-                          
                           UserRepository userRepository,
                           ObjectMapper objectMapper) {
         this.jwtAuthFilter = jwtAuthFilter;
@@ -80,10 +77,8 @@ public class SecurityConfig {
     @Bean
     public AuthenticationEntryPoint authenticationEntryPoint() {
         return (request, response, authException) -> {
-            
             response.setStatus(HttpStatus.UNAUTHORIZED.value());
             response.setContentType(MediaType.APPLICATION_JSON_VALUE);
-            
             response.setHeader("WWW-Authenticate", "Bearer");
             ErrorResponse body = new ErrorResponse(
                     HttpStatus.UNAUTHORIZED.value(),
@@ -95,7 +90,6 @@ public class SecurityConfig {
 
     @Bean
     public AuthenticationProvider authenticationProvider() {
-        
         DaoAuthenticationProvider authProvider = new DaoAuthenticationProvider();
         authProvider.setUserDetailsService(userDetailsService());
         authProvider.setPasswordEncoder(passwordEncoder());
@@ -105,7 +99,6 @@ public class SecurityConfig {
     @Bean
     public UserDetailsService userDetailsService() {
         return username -> userRepository.findByEmail(username)
-            
                 .orElseThrow(() -> new UsernameNotFoundException("User not found: " + username));
     }
 
