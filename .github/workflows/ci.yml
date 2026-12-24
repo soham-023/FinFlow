@@ -6,20 +6,46 @@ on:
   pull_request:
     branches: [ main ]
 
+# Cancel an older run on the same branch when a newer commit arrives
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
 
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
 
       - name: Set up JDK 21
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '21'
           cache: maven
 
+      # Maven Central occasionally answers 429 Too Many Requests, which failed main on 2026-12-03
+      # before any code was compiled. Resolve dependencies first and retry with a back-off, so a
+      # transient registry error no longer fails the build.
+      - name: Resolve dependencies
+        run: |
+          for attempt in 1 2 3; do
+            mvn -B -ntp dependency:go-offline && exit 0
+            echo "Dependency resolution failed (attempt $attempt), retrying in $((attempt * 20))s"
+            sleep $((attempt * 20))
+          done
+          exit 1
+
       - name: Build and run tests
-        run: mvn -B verify
+        run: mvn -B -ntp verify
+
+      - name: Upload test reports
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: surefire-reports
+          path: target/surefire-reports/
+          retention-days: 7
