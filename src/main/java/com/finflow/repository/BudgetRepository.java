@@ -10,10 +10,12 @@ import java.util.Optional;
 
 @Repository
 public interface BudgetRepository extends JpaRepository<Budget, Long> {
+    
 
     List<Budget> findByUserId(Long userId);
 
     Optional<Budget> findByUserIdAndCategoryAndMonth(Long userId, String category, YearMonth month);
+    
 
     List<Budget> findByUserIdAndMonth(Long userId, YearMonth month);
 }
