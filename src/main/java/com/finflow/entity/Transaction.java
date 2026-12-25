@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+
 import java.time.LocalDateTime;
 
 /**
@@ -23,6 +24,7 @@ public class Transaction {
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
+    
     private TransactionType type;
 
     @Column(nullable = false)
@@ -32,6 +34,7 @@ public class Transaction {
 
     @Column(name = "transaction_date", nullable = false)
     private LocalDate transactionDate;
+    
 
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
