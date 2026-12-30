@@ -2,6 +2,7 @@ package com.finflow.config;
 import com.finflow.entity.User;
 import com.finflow.repository.UserRepository;
 import com.finflow.service.JwtService;
+
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -23,6 +24,7 @@ import java.io.IOException;
  */
 @Component
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
+    
 
     private static final AntPathMatcher PATH_MATCHER = new AntPathMatcher();
 
@@ -33,12 +35,14 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     public JwtAuthenticationFilter(JwtService jwtService, UserRepository userRepository) {
         this.jwtService = jwtService;
         this.userRepository = userRepository;
+        
     }
 
     @Override
     protected void doFilterInternal(
             @NonNull HttpServletRequest request,
             @NonNull HttpServletResponse response,
+        
             @NonNull FilterChain filterChain
     ) throws ServletException, IOException {
 
