@@ -1,6 +1,7 @@
 package com.finflow.config;
 import com.finflow.entity.User;
 import com.finflow.repository.UserRepository;
+
 import com.finflow.service.JwtService;
 
 import jakarta.servlet.FilterChain;
@@ -41,6 +42,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     @Override
     protected void doFilterInternal(
             @NonNull HttpServletRequest request,
+        
             @NonNull HttpServletResponse response,
         
             @NonNull FilterChain filterChain
@@ -61,6 +63,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 User user = userRepository.findByEmail(userEmail).orElse(null);
 
                 if (user != null && jwtService.isTokenValid(jwt, user)) {
+                    
                     UsernamePasswordAuthenticationToken authToken =
                             new UsernamePasswordAuthenticationToken(
                                     user,
