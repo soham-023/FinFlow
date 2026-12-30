@@ -3,6 +3,7 @@ package com.finflow.service;
 import com.finflow.dto.BudgetRequest;
 import com.finflow.dto.BudgetResponse;
 import com.finflow.entity.Budget;
+
 import com.finflow.entity.TransactionType;
 import com.finflow.entity.User;
 import com.finflow.exception.DuplicateResourceException;
@@ -29,6 +30,7 @@ public class BudgetService {
     private final BudgetRepository budgetRepository;
     private final BudgetMapper budgetMapper;
     private final TransactionRepository transactionRepository;
+    
 
     public BudgetService(BudgetRepository budgetRepository,
                          BudgetMapper budgetMapper,
@@ -46,6 +48,7 @@ public class BudgetService {
     @Transactional
     public BudgetResponse create(BudgetRequest request, User user) {
         Budget budget = budgetMapper.toEntity(request, user);
+        
 
         budgetRepository.findByUserIdAndCategoryAndMonth(user.getId(), budget.getCategory(), budget.getMonth())
                 .ifPresent(existing -> {
