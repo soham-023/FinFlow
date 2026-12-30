@@ -1,6 +1,7 @@
 package com.finflow.controller;
 
 import com.finflow.dto.TransactionRequest;
+
 import com.finflow.dto.TransactionResponse;
 
 import com.finflow.entity.TransactionType;
@@ -45,6 +46,7 @@ public class TransactionController {
     @PostMapping
     @Operation(summary = "Add a transaction", description = "Create a new income or expense transaction")
     public ResponseEntity<TransactionResponse> create(
+        
             @RequestBody @Valid TransactionRequest request,
             @AuthenticationPrincipal User user) {
         TransactionResponse response = transactionService.create(request, user);
@@ -55,6 +57,7 @@ public class TransactionController {
     @Operation(summary = "List transactions", description = "Get paginated transactions, optionally filtered by type, category, or both")
     public ResponseEntity<Page<TransactionResponse>> getAll(
             @AuthenticationPrincipal User user,
+        
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size,
             @RequestParam(defaultValue = "transactionDate") String sortBy,
@@ -67,6 +70,7 @@ public class TransactionController {
         Page<TransactionResponse> result;
         if (type != null && category != null) {
             result = transactionService.getByTypeAndCategory(user, type, category, pageable);
+            
         } else if (type != null) {
             result = transactionService.getByType(user, type, pageable);
         } else if (category != null) {
@@ -84,6 +88,7 @@ public class TransactionController {
             @PathVariable Long id,
             @AuthenticationPrincipal User user) {
         TransactionResponse response = transactionService.getById(id, user);
+        
         return ResponseEntity.ok(response);
     }
 
