@@ -2,6 +2,7 @@ package com.finflow.service;
 
 import com.finflow.dto.CategorySummaryResponse;
 import com.finflow.dto.MonthlySummaryResponse;
+
 import com.finflow.entity.TransactionType;
 import com.finflow.entity.User;
 import com.finflow.repository.TransactionRepository;
@@ -32,6 +33,7 @@ public class AnalyticsService {
      */
     public MonthlySummaryResponse getMonthlySummary(User user, YearMonth month) {
         BigDecimal totalIncome = transactionRepository.sumAmountByUserAndTypeAndDateRange(
+            
                 user.getId(),
                 TransactionType.INCOME,
                 month.atDay(1),
@@ -59,6 +61,7 @@ public class AnalyticsService {
      * Get category-wise expense breakdown for a given month.
      */
     public List<CategorySummaryResponse> getCategorySummary(User user, YearMonth month) {
+        
         List<Object[]> results = transactionRepository.sumAmountByCategoryAndUserAndTypeAndDateRange(
                 user.getId(),
                 TransactionType.EXPENSE,
